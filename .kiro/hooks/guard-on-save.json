@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard wording and seed data on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the guard when UI copy, seed data, the story sample or .gitignore is saved: no definitive-guilt wording (including story summaries), every seeded event has a source article, and .kiro is not ignored.",
+      "matcher": "(\\.svelte$|ontology[\\\\/](fixtures|seed|sample)|stories[\\\\/]sample|[\\\\/]seed[\\\\/]|\\.gitignore$)",
+      "action": {
+        "type": "command",
+        "command": "bun run guard",
+        "timeout": 120
+      }
+    }
+  ]
+}

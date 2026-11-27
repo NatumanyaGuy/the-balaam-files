@@ -1,0 +1,12 @@
+# Never upload secrets: Vercel gets its env vars from the project settings.
+.env
+.env.*
+!.env.example
+# Local-only folders
+node_modules
+.svelte-kit
+build
+.vercel/output
+tools
+scripts/.shots
+scripts/.cache

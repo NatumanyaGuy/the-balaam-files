@@ -1,0 +1,22 @@
+#!/bin/sh
+# Blocks the commit when UI copy or seed data contains definitive-guilt wording,
+# when a seeded event has no source article, or when .kiro is gitignored.
+#
+# One-time setup, from the repository root:
+#   git init                                   (if this folder is not a repository yet)
+#   git config core.hooksPath app/.githooks    (or .githooks when app/ is the repository root)
+#
+# Run it by hand any time with: bun run guard
+
+root="$(git rev-parse --show-toplevel)"
+if [ -f "$root/package.json" ]; then
+	cd "$root" || exit 1
+else
+	cd "$root/app" || exit 1
+fi
+
+echo "pre-commit: running guard"
+bun run guard || {
+	echo "pre-commit: guard failed. Fix the problems above, then commit again." >&2
+	exit 1
+}

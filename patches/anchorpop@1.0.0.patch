@@ -1,0 +1,12 @@
+diff --git a/dist/AnchorPop.svelte b/dist/AnchorPop.svelte
+index c2924be2ebb6436b36849a70fd4361a2f9d60237..1586e923cf1f0effc0345237bae94a9c285f6c9c 100644
+--- a/dist/AnchorPop.svelte
++++ b/dist/AnchorPop.svelte
+@@ -545,7 +545,6 @@
+ 		position-area: var(--_position-area);
+ 		align-self: var(--_align-self);
+ 		justify-self: var(--_justify-self);
+-		position-visibility: anchors-visible;
+ 
+ 		/* Visibility */
+ 		visibility: hidden;

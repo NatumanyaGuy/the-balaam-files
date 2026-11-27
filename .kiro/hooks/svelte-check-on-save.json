@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Type-check on Svelte/TS save",
+      "trigger": "PostFileSave",
+      "description": "Runs svelte-check when a Svelte or TypeScript file under src/ is saved, so type errors surface immediately.",
+      "matcher": "src[\\\\/].*\\.(svelte|ts)$",
+      "action": {
+        "type": "command",
+        "command": "bun run check",
+        "timeout": 240
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "package": "anchorpop@1.0.0",
+  "file": "dist/AnchorPop.svelte",
+  "excludedLine": 548,
+  "excludedText": "position-visibility: anchors-visible;",
+  "totalLinesBefore": 921,
+  "hashOfOtherLines": "dc022afbdaf13f08dd7fa83c7c3fbfe7f50d928727be372285bab71d61132782"
+}

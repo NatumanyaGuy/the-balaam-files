@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
+
+@custom-variant dark (&:is(.dark *));
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+:root,
+.dark {
+/* Black and white. #050706 ground, near-white text, greys between.
+   Red is the only accent and is reserved for haunting. */
+--background: #050706;
+--foreground: oklch(0.96 0 0);
+--card: oklch(0.16 0.003 165);
+--card-foreground: oklch(0.96 0 0);
+--popover: oklch(0.17 0.003 165);
+--popover-foreground: oklch(0.96 0 0);
+--primary: oklch(0.96 0 0);
+--primary-foreground: oklch(0.14 0.003 165);
+--secondary: oklch(0.24 0 0);
+--secondary-foreground: oklch(0.96 0 0);
+--muted: oklch(0.21 0 0);
+--muted-foreground: oklch(0.72 0 0);
+--accent: oklch(0.26 0 0);
+--accent-foreground: oklch(0.96 0 0);
+--destructive: oklch(0.62 0.21 25);
+--border: oklch(1 0 0 / 14%);
+--input: oklch(1 0 0 / 18%);
+--ring: oklch(0.75 0 0);
+--chart-1: oklch(0.96 0 0);
+--chart-2: oklch(0.62 0.21 25);
+--chart-3: oklch(0.72 0 0);
+--chart-4: oklch(0.55 0 0);
+--chart-5: oklch(0.4 0 0);
+--radius: 0.375rem;
+--sidebar: #050706;
+--sidebar-foreground: oklch(0.96 0 0);
+--sidebar-primary: oklch(0.96 0 0);
+--sidebar-primary-foreground: oklch(0.14 0.003 165);
+--sidebar-accent: oklch(0.2 0 0);
+--sidebar-accent-foreground: oklch(0.96 0 0);
+--sidebar-border: oklch(1 0 0 / 12%);
+--sidebar-ring: oklch(0.75 0 0);
+
+/* Status colours. Each also gets a text label in the UI, never colour alone. */
+--status-haunted: oklch(0.62 0.21 25);
+--status-stirring: oklch(0.82 0 0);
+--status-rest: oklch(0.68 0 0);
+--status-contested: oklch(0.56 0 0);
+--status-unanswered: oklch(0.46 0 0);
+
+/* Map: --haunt-visited is a district with at least one published story ("Stories reported"),
+   --haunt-none a district with none. Mirrored as hex in haunted-map.svelte. */
+--haunt-visited: oklch(0.5 0.17 25);
+--haunt-none: oklch(0.2 0 0);
+}
+@theme inline {
+	--font-sans: 'Inter Variable', sans-serif;
+	--font-display: 'Fraunces Variable', Georgia, serif;
+	--color-haunted: var(--status-haunted);
+	--color-stirring: var(--status-stirring);
+	--color-rest: var(--status-rest);
+	--color-contested: var(--status-contested);
+	--color-unanswered: var(--status-unanswered);
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+	}
+	html {
+		@apply font-sans;
+	}
+}
+
+/* Atmosphere: slow-drifting fog layers. Disabled for reduced-motion users. */
+.fog {
+	pointer-events: none;
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+}
+.fog::before,
+.fog::after {
+	content: '';
+	position: absolute;
+	inset: -20% -50%;
+	background:
+		radial-gradient(40% 30% at 20% 60%, oklch(0.8 0 0 / 7%), transparent 70%),
+		radial-gradient(35% 25% at 70% 40%, oklch(0.8 0 0 / 5%), transparent 70%);
+	animation: fog-drift 60s linear infinite;
+}
+.fog::after {
+	animation-duration: 90s;
+	animation-direction: reverse;
+	opacity: 0.7;
+}
+@keyframes fog-drift {
+	from {
+		transform: translateX(-8%);
+	}
+	to {
+		transform: translateX(8%);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.fog::before,
+	.fog::after {
+		animation: none;
+	}
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+	}
+}

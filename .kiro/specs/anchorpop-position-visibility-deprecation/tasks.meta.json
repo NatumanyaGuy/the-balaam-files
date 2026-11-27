@@ -1,0 +1,120 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "AnchorPop.svelte:548 contains `position-visibility: anchors-visible;`; Chromium 159 logs the deprecation warning on /map (load stage, before any hover) with the @supports override present.",
+      "lastRunTimestamp": 1795524611160
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523773464
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523789952
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795524633908
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523773686
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795524652523
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795525145249
+      }
+    ],
+    "3.1 Implement the fix": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523773837
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795525164169
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795525778337
+      }
+    ],
+    "3.2 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523773976
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795525799496
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526055715
+      }
+    ],
+    "3.3 Verify preservation tests still pass": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523774350
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526071562
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526240862
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795523774548
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526300892
+      },
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526497510
+      }
+    ],
+    "3. Fix for AnchorPop `position-visibility: anchors-visible` deprecation warning": [
+      {
+        "executionId": "74085bc6-6e96-4610-a1ad-1aa2c8ce5e44",
+        "chatSessionId": "sess_6fb1aec4-46ed-49b9-aadc-b462750ec58e",
+        "timestamp": 1795526241339
+      }
+    ]
+  }
+}
