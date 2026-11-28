@@ -206,3 +206,18 @@ Case file cards appeared all at once, and the story dialog's zoom felt slow and 
 - `story-overlay.svelte`: the desktop dialog uses `duration-150` (was 200) and `motion-reduce:duration-0`.
 ### Checks run
 `bun run check` (0/0), `bun run guard`. A temporary Playwright script (removed) on a client-side navigation to `/district/gulu?sample`: card opacity rose in a staggered way (0.90 and 0.45 on the first sample, both near 1 shortly after), and was 1.00 straight away under reduced motion.
+## 2026-11-28: Tag meanings in a tooltip
+### Why
+`tag-chip.svelte` showed a tag's meaning with the native `title` attribute. The owner asked for the installed shadcn tooltip instead.
+### What Kiro did
+- `tag-chip.svelte`: the badge is the `Tooltip.Trigger` (through the `child` snippet) and `Tooltip.Content` shows `TAG_INFO[tag].meaning`, with its own `Tooltip.Provider` (300 ms delay) so it works on pages outside the sidebar provider. The `title` attribute is gone. The meaning is also printed as text on the About page and in admin; story cards and story details show it only in the tooltip.
+### Checks run
+`bun run check` (0/0), `bun run guard`. A temporary Playwright script (removed) hovered a chip on `/about` and on `/district/gulu?sample`: no `title` attribute, tooltip with the meaning shown.
+## 2026-11-28: Tag tooltip no longer opens with the story dialog
+### Why
+Opening a story moved focus to the first focusable element in the dialog, which was a tag chip (a `Tooltip.Trigger`), and bits-ui opens a tooltip on focus.
+### What Kiro did
+- `tag-chip.svelte`: `ignoreNonKeyboardFocus` on the `Tooltip.Provider`, and `tabindex={-1}` on the `Badge` after the `{...props}` spread, so the dialog never focuses a chip. The tooltip opens on hover only.
+- Limitation: chips are not reachable by keyboard or touch, so on story cards and in story details the tag meanings are hover-only. The About page and admin print them as text.
+### Checks run
+`bun run check` (0/0), `bun run test`, `bun run guard`. A temporary Playwright script (removed) on `/district/gulu?sample`: no tooltip after opening a story by mouse, by keyboard (Enter on the card), or in the phone drawer (390x844); hovering a chip still shows the meaning.

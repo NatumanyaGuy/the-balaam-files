@@ -3,8 +3,16 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import NavProgress from '#lib/components/nav-progress.svelte';
 	import type { LayoutProps } from './$types';
+	import Clarity from '@microsoft/clarity';
+	import { onMount } from 'svelte';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(()=>{
+const projectId = "zkmm1y0hr1"
+Clarity.init(projectId);
+	})
+
 </script>
 
 <svelte:head>

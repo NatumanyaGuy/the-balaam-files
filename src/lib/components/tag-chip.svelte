@@ -12,6 +12,7 @@
 	import UserXIcon from '@lucide/svelte/icons/user-x';
 	import GhostMark from './ghost-mark.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 	import { TAG_INFO, type StoryTag, type TagIcon } from '#lib/stories/tags.ts';
 
 	let { tag, class: className = '' }: { tag: StoryTag; class?: string } = $props();
@@ -30,11 +31,26 @@
 	const Icon = $derived(info.icon === 'ghost' ? null : ICONS[info.icon]);
 </script>
 
-<Badge variant="secondary" class={className} title={info.meaning}>
-{#if Icon}
-<Icon class="text-muted-foreground" aria-hidden="true" />
-{:else}
-<GhostMark class="size-3 text-foreground" />
-{/if}
-{info.label}
-</Badge>
+<!--
+	The meaning shows in a tooltip on hover only. The chip is not focusable (tabindex -1), so a
+	dialog that moves focus to its first focusable element never lands on it, and
+	ignoreNonKeyboardFocus stops a programmatic focus from opening the tooltip. The About page and
+	admin also print the meaning as text.
+-->
+<Tooltip.Provider delayDuration={300} ignoreNonKeyboardFocus>
+	<Tooltip.Root>
+		<Tooltip.Trigger>
+			{#snippet child({ props })}
+				<Badge {...props} tabindex={-1} variant="secondary" class={className}>
+					{#if Icon}
+						<Icon class="text-muted-foreground" aria-hidden="true" />
+					{:else}
+						<GhostMark class="size-3 text-foreground" />
+					{/if}
+					{info.label}
+				</Badge>
+			{/snippet}
+		</Tooltip.Trigger>
+		<Tooltip.Content>{info.meaning}</Tooltip.Content>
+	</Tooltip.Root>
+</Tooltip.Provider>
