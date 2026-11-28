@@ -29,7 +29,7 @@
 				The Balaam Files
 			</h1>
 			<p class="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
-				News stories about the Expose the Corrupt campaign, collected by district. When an action
+				News stories about <span class="font-semibold">Uganda's</span> Expose the Corrupt campaign, collected by district. When an action
 				is announced, does anyone report what happened next? Districts with reported stories are
 				marked on the map.
 			</p>
@@ -90,9 +90,9 @@
 		</div>
 
 		<img
-			src="/mhb.png"
-			alt="Black-and-white studio portrait of three men in profile against a dark background"
-			class="absolute inset-x-0 top-0 -z-20 h-[60vh] w-full object-cover object-top lg:static lg:z-auto lg:h-dvh lg:w-[40vw] lg:object-contain"
+			src="/flag.png"
+			alt="Black-and-white flag of Uganda"
+			class="absolute inset-x-0 top-0 -z-20 h-[60vh] w-full object-cover object-top lg:static lg:z-auto md:h-screen lg:w-auto lg:object-cover"
 		/>
 	</div>
 </main>

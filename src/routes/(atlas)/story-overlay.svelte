@@ -67,7 +67,7 @@
 {:else}
 	<Dialog.Root open={openStory !== null} {onOpenChange}>
 		<Dialog.Content
-			class="max-w-xl gap-0 overflow-hidden p-0 [&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:text-white"
+			class="max-w-xl gap-0 overflow-hidden p-0 duration-150 motion-reduce:duration-0 [&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:text-white"
 			onCloseAutoFocus={restoreFocus}
 		>
 			<Dialog.Description class="sr-only">Story details</Dialog.Description>

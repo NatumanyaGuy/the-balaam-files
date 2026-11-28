@@ -33,6 +33,8 @@ export class AtlasState {
 	drawerSnap = $state(OPEN_SNAP);
 	/** Phones: height in pixels of the journey panel over the bottom of the map. */
 	journeyInset = $state(0);
+	/** Phones: the journey panel shows its stories (expanded) or only the stop header (peek). Kept across steps. */
+	journeyExpanded = $state(false);
 }
 
 const KEY = Symbol('atlas');

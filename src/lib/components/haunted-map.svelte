@@ -203,12 +203,14 @@
 	const lake: FeatureCollection = { type: 'FeatureCollection', features: LAKE_FEATURES };
 
 	const visitedCount = $derived(DISTRICT_FEATURES.filter((f) => isVisited(f.properties.slug)).length);
-	const legend = $derived(
+	/** Phones on the journey: the legend is one short line over the panel. */
+	const slim = $derived(!!trail && bottomInset > 0);
+	const legend = $derived<{ key: string; label: string; slimLabel?: string; swatch: string; outline: boolean; count: number }[]>(
 		trail
 			? [
-					{ key: 'current', label: JOURNEY_CURRENT_LABEL, swatch: 'var(--haunt-visited)', outline: true, count: currentSet.size },
-					{ key: 'passed', label: JOURNEY_PASSED_LABEL, swatch: 'var(--haunt-visited)', outline: false, count: passedSet.size },
-					{ key: 'later', label: JOURNEY_LATER_LABEL, swatch: 'var(--haunt-none)', outline: false, count: DISTRICT_FEATURES.length - visitedCount }
+					{ key: 'current', label: JOURNEY_CURRENT_LABEL, slimLabel: 'Current', swatch: 'var(--haunt-visited)', outline: true, count: currentSet.size },
+					{ key: 'passed', label: JOURNEY_PASSED_LABEL, slimLabel: 'Earlier', swatch: 'var(--haunt-visited)', outline: false, count: passedSet.size },
+					{ key: 'later', label: JOURNEY_LATER_LABEL, slimLabel: 'Not yet', swatch: 'var(--haunt-none)', outline: false, count: DISTRICT_FEATURES.length - visitedCount }
 				]
 			: [
 					{ key: 'visited', label: VISITED_LABEL, swatch: 'var(--haunt-visited)', outline: false, count: visitedCount },
@@ -306,33 +308,36 @@
 	{/if}
 
 	<!-- Lifted above the phone's journey panel, which does not slide away like the drawer. -->
+	<!-- Over the phone's journey panel the legend is one line (the three states only), so the
+	     stop has room. -->
 	<div
-		class="pointer-events-none absolute bottom-4 left-4 z-10 max-w-[calc(100%-5rem)] rounded-md border border-border bg-background/80 px-3 py-2 text-sm backdrop-blur-sm"
-		style:bottom={trail && bottomInset > 0 ? `${bottomInset + 12}px` : undefined}
+		class="pointer-events-none absolute bottom-4 left-4 z-10 max-w-[calc(100%-5rem)] rounded-md border border-border bg-background/80 backdrop-blur-sm {slim
+			? 'px-2.5 py-1.5 text-xs'
+			: 'px-3 py-2 text-sm'}"
+		style:bottom={slim ? `${bottomInset + 12}px` : undefined}
 		bind:clientHeight={legendHeight}
 	>
-		<p class="min-h-6 font-display text-base" aria-live="polite">
-			{#if hovered}
-				{nameBySlug.get(hovered)}: {trail ? labelOf(hovered) : statLine(stats[hovered])}
-			{:else if trail}
-				The journey so far
-			{:else}
-				Pick a district
-			{/if}
-		</p>
-		<!-- Over the phone's journey panel the legend is kept short, so more of the stop shows. -->
-		{#if !(trail && bottomInset > 0)}
+		{#if !slim}
+			<p class="min-h-6 font-display text-base" aria-live="polite">
+				{#if hovered}
+					{nameBySlug.get(hovered)}: {trail ? labelOf(hovered) : statLine(stats[hovered])}
+				{:else if trail}
+					The journey so far
+				{:else}
+					Pick a district
+				{/if}
+			</p>
 			<p class="text-xs text-muted-foreground">{trail ? 'Stops in the order the stories report them' : 'Districts with published news stories'}</p>
 		{/if}
-		<ul class="mt-1 flex flex-wrap gap-x-3 gap-y-1" aria-label={trail ? 'Legend: journey stops' : 'Legend: districts with published news stories'}>
+		<ul class="flex flex-wrap gap-x-3 gap-y-1 {slim ? '' : 'mt-1'}" aria-label={trail ? 'Legend: journey stops' : 'Legend: districts with published news stories'}>
 			{#each legend as row (row.key)}
 				<li class="flex items-center gap-1.5">
 					<span
-						class="inline-block size-3 rounded-sm border {row.outline ? 'border-2 border-foreground' : 'border-border'}"
+						class="inline-block {slim ? 'size-2.5' : 'size-3'} rounded-sm border {row.outline ? 'border-2 border-foreground' : 'border-border'}"
 						style:background={row.swatch}
 					></span>
-					{row.label}
-					<span class="text-muted-foreground tabular-nums">{row.count}</span>
+					{slim ? (row.slimLabel ?? row.label) : row.label}
+					{#if !slim}<span class="text-muted-foreground tabular-nums">{row.count}</span>{/if}
 				</li>
 			{/each}
 		</ul>

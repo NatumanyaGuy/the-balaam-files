@@ -47,7 +47,7 @@
 		bind:clientHeight={height}
 		transition:fly={{ y: 48, duration: motion(320), easing: cubicOut }}
 		aria-label="The journey"
-		class="fixed inset-x-0 bottom-0 z-20 flex max-h-[58svh] flex-col overflow-y-auto overscroll-contain rounded-t-xl border-t bg-popover px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] text-popover-foreground shadow-lg"
+		class="fixed inset-x-0 bottom-0 z-20 flex max-h-[60svh] flex-col overflow-y-auto overscroll-contain rounded-t-xl border-t bg-popover px-4 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] text-popover-foreground shadow-lg"
 	>
 		<JourneyPanel compact stops={journey.stops} index={journey.index} undated={journey.undated} {districts} {sample} />
 	</section>

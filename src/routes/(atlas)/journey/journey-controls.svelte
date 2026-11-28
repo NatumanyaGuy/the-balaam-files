@@ -58,9 +58,9 @@
 	// Fade the ends of each edge so it reads as shading on the map, not a box.
 	const EDGE_MASK = 'linear-gradient(to bottom, transparent, black 18%, black 82%, transparent)';
 	const EDGE =
-		'group pointer-events-auto absolute isolate flex w-[min(16rem,24%)] items-center gap-2 text-white focus-visible:outline-none';
+		'group/arrow pointer-events-auto absolute isolate flex w-[min(16rem,24%)] items-center gap-2 text-white focus-visible:outline-none';
 	const ROUND =
-		'flex size-12 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors group-hover:bg-black/90 group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black md:size-14';
+		'flex size-12 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors group-hover/arrow:bg-black/90 group-focus-visible/arrow:ring-2 group-focus-visible/arrow:ring-ring group-focus-visible/arrow:ring-offset-2 group-focus-visible/arrow:ring-offset-black md:size-14';
 	const ROUND_LABEL = 'block max-w-[7.5rem] rounded-md bg-black/80 px-2 py-1 text-center text-white md:max-w-[9rem]';
 </script>
 
@@ -78,7 +78,7 @@
 		<span
 			data-journey-arrow-name
 			class="mt-0.5 line-clamp-2 block font-display font-semibold text-white {kind === 'edge'
-				? 'text-xl leading-tight group-focus-visible:underline group-focus-visible:underline-offset-4'
+				? 'text-xl leading-tight group-focus-visible/arrow:underline group-focus-visible/arrow:underline-offset-4'
 				: 'text-sm leading-snug'}"
 		>
 			{parts.names}
@@ -89,6 +89,8 @@
 
 <svelte:window {onkeydown} />
 
+<!-- Phones: the controls are in the journey panel's header; only the arrow keys work from here. -->
+{#if !mobile}
 <div
 	bind:this={player.controls}
 	id="journey-controls"
@@ -147,11 +149,11 @@
 			>
 				<span
 					aria-hidden="true"
-					class="absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/55 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+					class="absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/55 to-transparent opacity-75 transition-opacity duration-300 group-hover/arrow:opacity-100 group-focus-visible/arrow:opacity-100"
 					style:mask-image={EDGE_MASK}
 				></span>
 				<ChevronLeftIcon
-					class="size-10 shrink-0 transition-transform duration-300 group-hover:-translate-x-1 group-focus-visible:-translate-x-1 motion-reduce:transition-none"
+					class="size-10 shrink-0 transition-transform duration-300 group-hover/arrow:-translate-x-1 group-focus-visible/arrow:-translate-x-1 motion-reduce:transition-none"
 					aria-hidden="true"
 				/>
 				{#key target.id}
@@ -175,7 +177,7 @@
 			>
 				<span
 					aria-hidden="true"
-					class="absolute inset-0 -z-10 bg-linear-to-l from-black/90 via-black/55 to-transparent opacity-75 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+					class="absolute inset-0 -z-10 bg-linear-to-l from-black/90 via-black/55 to-transparent opacity-75 transition-opacity duration-300 group-hover/arrow:opacity-100 group-focus-visible/arrow:opacity-100"
 					style:mask-image={EDGE_MASK}
 				></span>
 				{#key target.id}
@@ -184,7 +186,7 @@
 					</span>
 				{/key}
 				<ChevronRightIcon
-					class="size-10 shrink-0 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+					class="size-10 shrink-0 transition-transform duration-300 group-hover/arrow:translate-x-1 group-focus-visible/arrow:translate-x-1 motion-reduce:transition-none"
 					aria-hidden="true"
 				/>
 			</button>
@@ -198,7 +200,7 @@
 					type="button"
 					data-journey-prev
 					aria-label={parts.aria}
-					class="group pointer-events-auto flex flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none"
+					class="group/arrow pointer-events-auto flex flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none"
 					onclick={() => player.step(-1, 'keep')}
 					transition:fade={{ duration: motion(200) }}
 				>
@@ -215,7 +217,7 @@
 					type="button"
 					data-journey-next
 					aria-label={parts.aria}
-					class="group pointer-events-auto ms-auto flex flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none"
+					class="group/arrow pointer-events-auto ms-auto flex flex-col items-center gap-1.5 rounded-xl focus-visible:outline-none"
 					onclick={() => player.step(1, 'keep')}
 					transition:fade={{ duration: motion(200) }}
 				>
@@ -228,3 +230,4 @@
 		</div>
 	{/if}
 </div>
+{/if}

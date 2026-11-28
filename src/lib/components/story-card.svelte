@@ -34,7 +34,7 @@
 <button
 	type="button"
 	aria-haspopup="dialog"
-	class="group relative isolate flex h-44 w-full
+	class="group/card relative isolate flex h-44 w-full
 	 flex-col justify-end overflow-hidden rounded  text-left text-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 	onclick={(e) => onopen(e.currentTarget)}
 >
@@ -45,7 +45,7 @@
 			loading="lazy"
 			decoding="async"
 			referrerpolicy="no-referrer"
-			class="absolute inset-0 -z-20 h-full w-full object-cover grayscale transition-[filter] duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
+			class="absolute inset-0 -z-20 h-full w-full object-cover grayscale transition-[filter] duration-300 group-hover/card:grayscale-0 group-focus-visible/card:grayscale-0"
 			onerror={() => (failedFor = story.image_url)}
 		/>
 	{:else}

@@ -181,3 +181,28 @@ The owner found the journey's side controls ("Next: Mbale · 7 May 2026") flat, 
 - Home page: "Enter the haunted map" is the one solid button (map-pin icon, "Every district, by story", arrow that nudges right on hover/focus); "Follow the journey" is an outline button (route icon, "The campaign, stop by stop", neutral hover); "About this project" is a quiet text link with the info icon. They stack full width on phones.
 ### Checks run
 `bun run check` (0/0), `bun run test`, `bun run guard`, `bun run build`, new `scripts/check-home.ts` (20 checks: targets, names incl. second lines, one solid button, About not a box, 4.5:1 contrast on every line, phone stacking, focus ring), `scripts/check-journey.ts` (68, incl. the arrow's accessible name and the district line in the display face, bold, larger than the kicker), `scripts/check-phone-drawer.ts` (41).
+
+## 2026-11-27: Calmer phone journey, one card hover at a time
+### Why
+The phone journey stacked six layers over a small map, and hovering one story card coloured every card. Answers: peek panel that expands, text rows, no visible next-stop teaser.
+### What Kiro did
+- Hover: `story-card.svelte` used an unnamed `group`, and `ui/sidebar/sidebar.svelte`'s root is `group peer`, so `group-hover:` matched the whole sidebar. Now `group/card`; the journey arrows use `group/arrow` too.
+- Phones: `journey-controls.svelte` renders only the arrow-key handler; the panel header has ‹ / "Stop n of N" + progress / › / Exit (44px, aria-labels from `arrowParts`), the district and one date line (built as one string; Svelte trimmed the space before " · date from publication"). The grip is a button (tap, or a vertical drag with `touch-action: none`) that shows the stories as `story-row.svelte` text rows, the undated count and the one-line data note; `atlas.journeyExpanded` keeps the state across steps; `slide`/`fade` via `motion()`. The legend is one line ("Current / Earlier / Not yet") above the panel. Collapsed panel 149px at 390×844, expanded 274px (cap 60svh).
+### Checks run
+`bun run check` (0/0), `bun run test` (449), `bun run guard`, `bun run build`, `scripts/check-journey.ts` (92, incl. per-card hover and focus on desktop, the phone header controls, peek/expand by tap and drag, text rows, data note once, no animations under reduced motion), `scripts/check-phone-drawer.ts` (41), `scripts/check-home.ts` (20).
+## 2026-11-28: Page navigation progress bar
+### Why
+Moving between pages gave no feedback while data loaded. Answers: show it only for slow navigations (over 150 ms), full page navigations only, thin near-white bar.
+### What Kiro did
+- `src/lib/components/nav-progress-logic.ts` (pure, property-tested): `SHOW_DELAY_MS`, `isPageChange` (pathname differs; `?stop=` journey steps and hash changes don't count), `nextProgress` (trickle capped at 90%).
+- `src/lib/components/nav-progress.svelte`, mounted once in `src/routes/+layout.svelte`: reads `navigating` from `$app/state`, shows `role="progressbar"` (`aria-label="Loading page"`, `bg-foreground`, 2px, fixed, `pointer-events-none`, `z-50`) after the delay, trickles, jumps to 100% and fades on arrival. Under reduced motion (via `reducedMotion` from `#lib/motion.svelte.ts`) it is a static full-width bar with no interval or transition. Shallow entries never set `navigating`, so they show nothing.
+### Checks run
+`bun run check` (0/0), `bun run test`, `bun run guard`, `bun run build`. A temporary Playwright script (removed) on a dev server at port 5199 delayed the About page's assets by 1.5 s: the bar appeared, was static at 100% under reduced motion, was gone after arrival, and did not appear with no delay.
+## 2026-11-28: Story card transitions in the case file
+### Why
+Case file cards appeared all at once, and the story dialog's zoom felt slow and unconnected. Answers: stagger the cards with a fade and small rise, shorten the dialog's zoom and fade.
+### What Kiro did
+- `case-file.svelte`: each story card's `<li>` has `in:fly|global` (y 12px, 280 ms, `cubicOut`), delayed 40 ms per card and capped at the 8th card. `|global` makes it play when the case file opens or the district changes, not only when a single card is added. Durations go through `motion()`, so reduced motion shows the cards at once.
+- `story-overlay.svelte`: the desktop dialog uses `duration-150` (was 200) and `motion-reduce:duration-0`.
+### Checks run
+`bun run check` (0/0), `bun run guard`. A temporary Playwright script (removed) on a client-side navigation to `/district/gulu?sample`: card opacity rose in a staggered way (0.90 and 0.45 on the first sample, both near 1 shortly after), and was 1.00 straight away under reduced motion.

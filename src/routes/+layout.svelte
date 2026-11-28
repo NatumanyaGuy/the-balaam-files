@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import NavProgress from '#lib/components/nav-progress.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -14,6 +15,8 @@
 		content="A tracker of news stories about allegations and announced actions at Uganda's Ministry of Local Government, by district."
 	/>
 </svelte:head>
+
+<NavProgress />
 
 <!-- The data note appears only where story data is shown: the map legend and the case file. -->
 <!-- <div class="fog" aria-hidden="true"></div> -->

@@ -8,6 +8,9 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
+	import { fly } from 'svelte/transition';
+	import { motion } from '#lib/motion.svelte.ts';
 	import DataNote from '#lib/components/data-note.svelte';
 	import GhostMark from '#lib/components/ghost-mark.svelte';
 	import StoryCard from '#lib/components/story-card.svelte';
@@ -21,6 +24,9 @@
 		title,
 		inDrawer = false
 	}: { data: CaseFileData; title: Snippet<[name: string]>; inDrawer?: boolean } = $props();
+
+	// Cards past this index enter together with the last staggered one, so a long list isn't slow.
+	const MAX_STAGGER = 7;
 
 	const n = $derived(data.stories.length);
 	const outlets = $derived(new Set(data.stories.map((s) => s.outlet || 'unknown')).size);
@@ -50,8 +56,10 @@
 {#if n > 0}
 	<h3 class="mt-6 text-xs tracking-[0.2em] text-muted-foreground uppercase">Stories, newest first</h3>
 	<ul class="mt-2 grid gap-2">
-		{#each data.stories as story (story.id)}
-			<li><StoryCard {story} onopen={(el) => openStory(story, el)} /></li>
+		{#each data.stories as story, i (story.id)}
+			<li in:fly|global={{ y: 12, duration: motion(280), delay: motion(Math.min(i, MAX_STAGGER) * 40), easing: cubicOut }}>
+				<StoryCard {story} onopen={(el) => openStory(story, el)} />
+			</li>
 		{/each}
 	</ul>
 	<DataNote class="mt-6" />

@@ -280,6 +280,72 @@ await warm.close();
 	await ctx.close();
 }
 
+/* ---------------------- story cards: one hover at a time ---------------------- */
+{
+	const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+	const page = await ctx.newPage();
+	await page.goto(BASE + '/district/gulu?sample', { waitUntil: 'domcontentloaded' });
+	const cardImgs = page.locator('[data-sidebar=content] button[aria-haspopup=dialog]');
+	await cardImgs.nth(1).waitFor({ timeout: 15000 });
+	await settle(page, 2500); // let hydration finish, or it would undo the change below
+	// Sample stories have no images: give both cards the image story-card renders, with its
+	// classes (keep in step with story-card.svelte), so the grayscale filter can be read.
+	await page.evaluate(() => {
+		for (const b of document.querySelectorAll('[data-sidebar=content] button[aria-haspopup=dialog]')) {
+			if (b.querySelector('img')) continue;
+			const img = document.createElement('img');
+			img.className =
+				'absolute inset-0 -z-20 h-full w-full object-cover grayscale transition-[filter] duration-300 group-hover/card:grayscale-0 group-focus-visible/card:grayscale-0';
+			b.querySelector('[data-testid=image-placeholder]')!.replaceWith(img);
+		}
+	});
+	const classes = await page.evaluate(() => document.querySelector('[data-sidebar=content] button[aria-haspopup=dialog]')!.className);
+	check('cards: each card is its own named group (group/card)', /(^|\s)group\/card(\s|$)/.test(classes) && !/(^|\s)group(\s|$)/.test(classes), classes);
+	const filters = () => page.evaluate(() => [...document.querySelectorAll('[data-sidebar=content] button[aria-haspopup=dialog] img')].map((i) => getComputedStyle(i).filter));
+	await page.mouse.move(1300, 880);
+	await settle(page, 500);
+	const before = await filters();
+	check('cards: both start in grayscale', before.length >= 2 && before.every((f) => f.includes('grayscale(1)')), before.join(' | '));
+	await cardImgs.nth(0).hover();
+	await settle(page, 500);
+	const hovered = await filters();
+	check('cards: hovering one colours only that card', !hovered[0].includes('grayscale(1)') && hovered[1].includes('grayscale(1)'), hovered.join(' | '));
+	await page.mouse.move(1300, 880);
+	await cardImgs.nth(1).focus();
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Tab');
+	await settle(page, 500);
+	const focused = await filters();
+	check('cards: keyboard focus colours only the focused card', focused[0].includes('grayscale(1)') && !focused[1].includes('grayscale(1)'), focused.join(' | '));
+	await ctx.close();
+}
+
+/* ------------------------ phone with reduced motion ------------------------ */
+{
+	const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+	const page = await ctx.newPage();
+	await page.goto(BASE + '/journey?sample', { waitUntil: 'domcontentloaded' });
+	const panel = page.locator('section[aria-label="The journey"]');
+	await panel.waitFor({ timeout: 15000 });
+	await settle(page, 1500);
+	await page.evaluate(() => {
+		(window as unknown as { __seen: number }).__seen = 0;
+		const t0 = performance.now();
+		const tick = () => {
+			(window as unknown as { __seen: number }).__seen += document.getAnimations().filter((a) => Number(a.effect?.getTiming().duration) > 1).length;
+			if (performance.now() - t0 < 1500) requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	});
+	await panel.locator('[data-journey-grip]').click();
+	await panel.locator('[data-journey-next]').click();
+	await settle(page, 1700);
+	const seen = await page.evaluate(() => (window as unknown as { __seen: number }).__seen);
+	check('phone, reduced motion: expanding and stepping run no animations', seen === 0, `${seen} seen`);
+	check('phone, reduced motion: both still work', (await stopNumber(page)) === 2 && (await panel.locator('[data-story-row]').count()) >= 1);
+	await ctx.close();
+}
+
 /* --------------------------------- phone --------------------------------- */
 {
 	const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
@@ -291,30 +357,63 @@ await warm.close();
 	await page.goto(BASE + '/journey?sample', { waitUntil: 'domcontentloaded' });
 	const panel = page.locator('section[aria-label="The journey"]');
 	await panel.waitFor({ timeout: 15000 });
-	await page.waitForSelector('#journey-controls');
 	await settle(page, 1500);
 	check('phone: the journey is a panel over the map', (await panel.count()) === 1 && (await stopNumber(page)) === 1);
+	check('phone: no journey controls float over the map', (await page.locator('#journey-controls').count()) === 0);
+	for (const sel of ['[data-journey-next]', '[data-journey-exit]', '[data-journey-bar]', '[data-journey-progress]']) {
+		check(`phone: ${sel} is inside the panel`, (await panel.locator(sel).count()) === 1);
+	}
+	check('phone: no Previous button at the first stop', (await panel.locator('[data-journey-prev]').count()) === 0);
 	const pbox = (await panel.boundingBox())!;
-	check('phone: the panel leaves most of the map visible', pbox.height < 844 * 0.6, `${Math.round(pbox.height)}px`);
+	check('phone: collapsed, the panel is only the header (under 200px)', pbox.height < 200, `${Math.round(pbox.height)}px`);
 	check('phone: the panel sits at the bottom', Math.abs(pbox.y + pbox.height - 844) < 2);
+	const grip = panel.locator('[data-journey-grip]');
+	check('phone: the grip says the stories are hidden', (await grip.getAttribute('aria-expanded')) === 'false');
+	check('phone: no story rows while collapsed', (await panel.locator('[data-story-row]').count()) === 0);
+	const sizes = await panel.evaluate((p) =>
+		[...p.querySelectorAll<HTMLElement>('[data-journey-next], [data-journey-exit]')].map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height))
+	);
+	check('phone: header buttons are at least 44px', sizes.length === 2 && sizes.every((s) => s >= 44), sizes.join(', '));
 
-	await page.locator('[data-journey-next]').tap();
+	const nextName = (await panel.locator('[data-journey-next]').getAttribute('aria-label')) ?? '';
+	check('phone: Next is named after the stop it goes to', /^Next stop: .+, \d{1,2} \w{3} \d{4}/.test(nextName), nextName);
+	await panel.locator('[data-journey-next]').tap();
 	await settle(page, 1300);
-	check('phone: the Next arrow steps', (await stopNumber(page)) === 2);
+	check('phone: the Next button steps', (await stopNumber(page)) === 2);
+	check('phone: to the stop it named', nextName.startsWith(`Next stop: ${await headingText(page)},`), `${nextName} vs ${await headingText(page)}`);
+	check('phone: Previous appears after the first stop', (await panel.locator('[data-journey-prev]').count()) === 1);
+
 	const b = await boxes(page);
-	check('phone: Exit and the progress sit at the top left', !!b.bar && b.bar.x < 24 && b.bar.y < 24, JSON.stringify(b.bar));
+	const legendLines = await page.evaluate(() => {
+		const ul = [...document.querySelectorAll('ul')].find((u) => u.getAttribute('aria-label') === 'Legend: journey stops')!;
+		const box = ul.parentElement!;
+		return { rows: new Set([...ul.children].map((li) => Math.round(li.getBoundingClientRect().top))).size, extra: box.children.length };
+	});
+	check('phone: the map legend is one line', legendLines.rows === 1 && legendLines.extra === 1, JSON.stringify(legendLines));
 	check('phone: the legend sits above the panel', !!b.legend && !!b.panel && b.legend.y + b.legend.height <= b.panel.y + 1);
-	check('phone: the arrows are round buttons, not full-height edges', !!b.next && b.next.height < 140, JSON.stringify(b.next));
-	checkNoOverlaps('phone', b, [
-		['prev', 'legend'], ['next', 'legend'], ['prev', 'bar'], ['next', 'bar'], ['prev', 'panel'], ['next', 'panel'],
-		['legend', 'panel'], ['bar', 'trigger'], ['prev', 'trigger'], ['next', 'trigger'], ['prev', 'next']
-	]);
+	checkNoOverlaps('phone', b, [['legend', 'panel'], ['legend', 'trigger']]);
 	await settle(page, 1800);
 	await page.screenshot({ path: resolve(OUT, 'journey-phone.png') });
 
+	// Expand: the stories as text rows, the undated count and the data note once.
+	await grip.tap();
+	await settle(page, 900);
+	const ebox = (await panel.boundingBox())!;
+	check('phone: tapping the grip shows the stories', (await grip.getAttribute('aria-expanded')) === 'true' && (await panel.locator('[data-story-row]').count()) >= 1);
+	check('phone: expanded, the panel is taller but at most 60% of the screen', ebox.height > pbox.height && ebox.height <= 844 * 0.6 + 1, `${Math.round(ebox.height)}px`);
+	check('phone: the stories are text rows, not image cards', (await panel.locator('img').count()) === 0);
+	const notes = await page.getByText("Counts don't measure corruption").count();
+	check('phone: the data note appears once', notes === 1, String(notes));
+	await panel.locator('[data-journey-next]').tap();
+	await settle(page, 1300);
+	check('phone: stepping keeps the panel expanded', (await stopNumber(page)) === 3 && (await grip.getAttribute('aria-expanded')) === 'true');
+	await page.screenshot({ path: resolve(OUT, 'journey-phone-expanded.png') });
+	await panel.locator('[data-journey-prev]').tap();
+	await settle(page, 1300);
+
 	// A story opens in an 85% drawer; Back closes it and keeps the stop.
 	const drawers = () => page.evaluate(() => [...document.querySelectorAll('[data-slot=drawer-content]')].filter((e) => e.getAttribute('data-state') !== 'closed').length);
-	await panel.locator('button[aria-haspopup=dialog]').first().tap();
+	await panel.locator('[data-story-row]').first().tap();
 	await settle(page, 1300);
 	check('phone: a story opens in a drawer', (await drawers()) === 1);
 	const h = await page.evaluate(() => document.querySelector('[data-slot=drawer-content]')?.getBoundingClientRect().height ?? 0);
@@ -333,14 +432,22 @@ await warm.close();
 	await swipe(cdp, 200, hy, 230, hy - 160);
 	check('phone: a mostly vertical drag on the header does not step', (await stopNumber(page)) === 2);
 	const cards = (await panel.locator('ul[aria-label="Stories at this stop"]').boundingBox())!;
-	await swipe(cdp, 320, cards.y + 40, 60, cards.y + 44);
-	check('phone: a sideways swipe on the story row does not step', (await stopNumber(page)) === 2);
+	await swipe(cdp, 320, cards.y + 20, 60, cards.y + 24);
+	check('phone: a sideways swipe on the story rows does not step', (await stopNumber(page)) === 2);
+
+	// Dragging the grip down collapses, up expands.
+	const gb = (await grip.boundingBox())!;
+	await swipe(cdp, gb.x + gb.width / 2, gb.y + gb.height / 2, gb.x + gb.width / 2, gb.y + 120);
+	check('phone: dragging the grip down collapses the panel', (await grip.getAttribute('aria-expanded')) === 'false');
+	const gb2 = (await grip.boundingBox())!;
+	await swipe(cdp, gb2.x + gb2.width / 2, gb2.y + gb2.height / 2, gb2.x + gb2.width / 2, gb2.y - 120);
+	check('phone: dragging it up expands it', (await grip.getAttribute('aria-expanded')) === 'true');
 
 	// After the raw touch swipes (sent through this script's own DevTools session), Playwright's
 	// tap (another session) is unreliable in emulated Chrome, even after gestures the app never
 	// handles. So the tap was checked before the swipes; here a click confirms nothing in the
 	// app is left stuck by a swipe.
-	await panel.locator('button[aria-haspopup=dialog]').first().click();
+	await panel.locator('[data-story-row]').first().click();
 	await settle(page, 1300);
 	check('phone: after swipes, a story still opens', (await drawers()) === 1);
 	await back(page);
